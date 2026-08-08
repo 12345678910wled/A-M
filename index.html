@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عيد ميلاد مسورتي 🎉</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background: linear-gradient(135deg, #2b1055, #7597de, #ff9a9e);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; margin: 0; padding: 20px; overflow-x: hidden;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .flip-card {
+            width: 100%; max-width: 450px; min-height: 620px;
+            position: relative; transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 10;
+        }
+        .flip-card.flipped { transform: rotateY(180deg); }
+        .card-face {
+            position: absolute; width: 100%; height: 100%;
+            backface-visibility: hidden; background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px); border-radius: 25px; padding: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3); display: flex;
+            flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+        .card-back { transform: rotateY(180deg); justify-content: flex-start; overflow-y: auto; }
+        .date-header { font-size: 26px; font-weight: bold; color: #d63384; margin-bottom: 10px; }
+        .question { font-size: 19px; color: #444; margin-bottom: 20px; }
+        input[type="text"], textarea {
+            width: 90%; padding: 12px; border: 2px solid #ff6b81;
+            border-radius: 15px; font-size: 15px; text-align: center; outline: none; margin-bottom: 12px;
+        }
+        textarea { resize: none; height: 70px; }
+        button {
+            background: linear-gradient(45deg, #ff6b81, #d63384); color: white;
+            border: none; padding: 12px 25px; font-size: 15px; font-weight: bold;
+            border-radius: 15px; cursor: pointer; transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(214, 51, 132, 0.4); margin: 5px;
+        }
+        button:hover { transform: translateY(-2px) scale(1.02); }
+        .error-msg { color: #e74c3c; font-size: 14px; margin-top: 8px; display: none; font-weight: bold; }
+        .audio-control {
+            position: fixed; top: 15px; left: 15px; z-index: 100;
+            background: rgba(255, 255, 255, 0.9); padding: 10px 18px;
+            border-radius: 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            font-size: 14px; font-weight: bold; color: #d63384; border: 2px solid #ff6b81;
+        }
+        .letter-box {
+            background: #fff0f3; border: 2px dashed #ff6b81; border-radius: 18px;
+            padding: 15px; color: #2b2b2b; font-size: 13.5px; line-height: 1.6;
+            text-align: right; margin: 10px 0; max-height: 220px; overflow-y: auto;
+        }
+        .signature { text-align: left; font-weight: bold; color: #d63384; margin-top: 8px; font-size: 15px; }
+        .cake-container, .horse-container, .gift-container, .growing-heart-box, .firework-box { margin-top: 15px; cursor: pointer; user-select: none; }
+        .cake, .horse, .gift, .sparkler { font-size: 70px; position: relative; display: inline-block; transition: transform 0.2s; }
+        .flame { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font-size: 25px; animation: burn 0.4s infinite alternate; }
+        @keyframes burn { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.25); } }
+        .final-msg { font-size: 18px; font-weight: bold; color: #d63384; line-height: 1.6; background: #fff0f5; padding: 12px; border-radius: 20px; border: 2px solid #ff6b81; margin-bottom: 10px; }
+        .hit-text { font-size: 19px; font-weight: bold; color: #d63384; min-height: 35px; margin-top: 8px; }
+        .white-box { background: white; border: 2px solid #ff6b81; border-radius: 15px; padding: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); width: 100%; margin-bottom: 15px; }
+        .big-heart-btn { font-size: 50px; display: inline-block; transition: transform 0.2s ease; cursor: pointer; user-select: none; }
+        
+        /* تأثيرات الشُعالات الحقيقية */
+        .sparkle-canvas-container {
+            width: 100%; height: 160px; background: #110927; border-radius: 20px;
+            position: relative; overflow: hidden; border: 2px solid #ff6b81; margin-top: 10px;
+        }
+        canvas#fireworkCanvas { width: 100%; height: 100%; display: block; }
+
+        /* شجرة الذكريات / حبل المعايدات الراقي */
+        .string-container {
+            width: 100%; position: relative; margin-top: 15px; padding: 10px 0;
+            border-top: 3px dashed #d63384; display: flex; justify-content: space-around;
+        }
+        .hanging-card {
+            width: 28%; background: #fff; border: 2px solid #ff6b81; border-radius: 12px;
+            padding: 10px 5px; cursor: pointer; position: relative; transition: all 0.3s;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+        .hanging-card::before {
+            content: "📌"; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 16px;
+        }
+        .hanging-card:hover { transform: translateY(5px); }
+        .card-content-pop {
+            background: #fff0f5; border: 2px solid #ff6b81; border-radius: 18px;
+            padding: 15px; font-size: 15px; color: #2b2b2b; font-weight: bold; margin-top: 15px; display: none;
+            line-height: 1.6;
+        }
+
+        .cards-row { display: flex; justify-content: space-around; width: 100%; margin-top: 15px; }
+        .fortune-card { width: 30%; height: 90px; background: linear-gradient(135deg, #ff6b81, #d63384); border-radius: 12px; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 24px; cursor: pointer; }
+        .mem-btn-container { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 10px; }
+        .mem-btn {
+            background: #fff0f3; color: #d63384; border: 2px solid #ff6b81;
+            padding: 12px; border-radius: 12px; font-size: 15px; font-weight: bold;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .mem-btn:hover { background: #ff6b81; color: white; }
+
+        .step { width: 100%; display: none; }
+        .step.active { display: block; }
+    </style>
+</head>
+<body onclick="tryPlayAudio()">
+
+    <!-- زر التحكم بالصوت -->
+    <div class="audio-control" onclick="toggleAudio(event)">
+        🎵 <span id="audioStatus">تشغيل الصوت 🔊</span>
+    </div>
+
+    <!-- الملف الصوتي المحلي -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="song.mp3" type="audio/mpeg">
+        <source src="song.wav" type="audio/wav">
+        <source src="song.m4a" type="audio/mp4">
+    </audio>
+
+    <div class="flip-card" id="mainCard">
+        <!-- الواجهة الرئيسية -->
+        <div class="card-face">
+            <div class="date-header">📅 2026/8/9</div>
+            <div class="question">اليوم عيد ميلاد منو؟ 🤔</div>
+            <input type="text" id="nameInput" placeholder="اكتبي الاسم هنا...">
+            <button onclick="checkName()">دخول ✨</button>
+            <div id="errorMsg" class="error-msg">الاسم مو صحيح! حاول مرة ثانية ❤️</div>
+        </div>
+
+        <!-- الواجهة الخلفية -->
+        <div class="card-face card-back">
+            <div id="step1" class="step active">
+                <h2 style="color: #d63384;">أهلاً بطفلتي الحنونة 🌸</h2>
+                <p style="color: #555;">شنو الأمنية اللي تتمنين تحققيها بهاي السنة؟ ✨</p>
+                <textarea id="wishInput" placeholder="اكتبي أمنيتج هنا..."></textarea>
+                <br><button onclick="goToStep(2)">التالي ➔</button>
+            </div>
+
+            <div id="step2" class="step">
+                <h3 style="color: #d63384; margin-top:0;">حَبِيبَةَ عُمْرِي وَحَيَاتِي وَعُيُونِي ❤️</h3>
+                <div class="letter-box">
+                    حَبِيبَةَ عُمْرِي وَحَيَاتِي وَعُيُونِي، عِيدُ مِيلَادٍ سَعِيدٍ.<br><br>
+                    اليَوْمُ لَيْسَ يَوْماً عَادِيّاً؛ فَكُلَّمَا اِزْدَادَ عُمْرُكِ، اِزْدَدْتُ حُبّاً وَتَعَلُّقاً بِكِ.<br>
+                    هَذَا اليَوْمُ هُوَ أَحْلَى يَوْمٍ يَمُرُّ عَلَى الكَوْنِ فِي كُلِّ سَنَةٍ.<br><br>
+                    لَا أَعْرِفُ مَاذَا أَكْتُبُ، فَكُلُّ شَيْءٍ قَلِيلٌ بِحَقِّكِ وَبِحَقِّ حُبِّي لَكِ. أَنْتِ فِي حَيَاتِي كَشَمْعَةٍ فِي غُرْفَةٍ ظَلْمَاءَ.<br><br>
+                    عِنْدَمَا أَحْبَبْتُكِ تَغَيَّرَتْ حَيَاتِي إِلَى الأَفْضَلِ وَالأَفْضَلِ، لَمْ أَعُدْ ذَاكَ "أَرْشَدُ" الأَوَّلَ، بَلْ تَغَيَّرْتُ وَأَصْبَحْتِ فِي حَيَاتِي كَحَمَامَةٍ بَيْضَاءَ.<br><br>
+                    أَتَمَنَّى سَنَةً يَقْوَى فِيهَا حُبُّنَا، وَنَتَمَسَّكُ فِيهَا رُوحاً بِرُوحٍ. سَنَةَ خَيْرٍ عَلَيْكِ وَنَجَاحٍ، لَيْسَ نَجَاحَكِ وَحْدَكِ، بَلْ هُوَ نَجَاحٌ وَفَخْرٌ لِي أَيْضاً.<br><br>
+                    لَمْ أُحِبَّ، وَلَنْ أُحِبَّ شَخْصاً غَيْرَكِ.. أَنْتِ لا مَثِيلَ لَكِ!<br><br>
+                    كُلُّ عَامٍ وَأَنْتِ بِخَيْرٍ يَا حَبِيبَتِي مَسَرَّةُ.
+                    <div class="signature">مِنْ: أَرْشَد ✍️</div>
+                </div>
+                <button onclick="goToStep(3)">المفاجأة التالية 🎂</button>
+            </div>
+
+            <div id="step3" class="step">
+                <div id="cakeArea">
+                    <h3 style="color: #d63384;">اضغطي على الشمعة حتى تطفيها! 🕯️</h3>
+                    <div class="cake-container" onclick="blowCandle()">
+                        <div class="cake"><span class="flame" id="flame">🔥</span>🎂</div>
+                    </div>
+                </div>
+                <div id="finalMessage" style="display: none;">
+                    <div class="final-msg">حبيبتي مسورتي صار عمرها 15 سنة،<br>وأتمنالج تزوجيني! ❤️💍<span style="font-size:25px; display:block; margin-top:5px;">😂🤣🙈</span></div>
+                    <button onclick="goToStep(4)">القلب الكبران ❤️</button>
+                </div>
+            </div>
+
+            <div id="step4" class="step">
+                <h3 style="color: #d63384;">اضغطي على القلب حتى يكبر حبنا! ❤️</h3>
+                <div class="growing-heart-box" onclick="growHeart()">
+                    <div class="big-heart-btn" id="growingHeart">❤️</div>
+                </div>
+                <div class="hit-text" id="heartText">حبنا كبر: 0% 📈</div>
+                <button id="nextAfterHeart" style="display:none; margin-top:15px;" onclick="goToStep(5)">شُعالات الألعاب النارية 🎆</button>
+            </div>
+
+            <!-- فقرة الشُعالات المحدثة مع الرسم التفاعلي -->
+            <div id="step5" class="step">
+                <h3 style="color: #d63384;">عرض الشُعالات والتأثيرات النارية 🎆</h3>
+                <p style="font-size:14px; color:#555;">اضغطي على الشُعالة لرؤية التأثير بالجو!</p>
+                <div class="sparkle-canvas-container">
+                    <canvas id="fireworkCanvas"></canvas>
+                </div>
+                <div class="firework-box" onclick="triggerFireworks()">
+                    <div class="sparkler" id="sparklerBtn">🎇</div>
+                </div>
+                <div id="sparkleText" style="font-weight:bold; color:#d63384; margin-top:5px; font-size:16px;">اضغطي على الشعالة للإطلاق! ✨</div>
+                <button id="nextAfterFireworks" style="display:none; margin-top:15px;" onclick="goToStep(6)">خزنة المواقف الذكية 💭</button>
+            </div>
+
+            <div id="step6" class="step">
+                <h3 style="color: #d63384;">خزنة المواقف والاهتمام 💭✨</h3>
+                <p style="font-size:14.5px; color:#444;">اختاري موقف ونشوف رأيج وحسّج بيه:</p>
+                
+                <div class="mem-btn-container">
+                    <button class="mem-btn" onclick="showMemDetail(1)">1. شنو أكثر شي يسعد أرشد لما يسويه وياج؟ 🌸</button>
+                    <button class="mem-btn" onclick="showMemDetail(2)">2. سر زغير بيناتنا ما حد يعرفه 🤫</button>
+                    <button class="mem-btn" onclick="showMemDetail(3)">3. عهد ووعد بيناتنا للمستقبل 💍</button>
+                </div>
+
+                <div id="memDetailBox" class="white-box" style="display:none; margin-top:12px; font-size:15px; color:#d63384; font-weight:bold;"></div>
+                <button id="nextAfterMemBox" style="display:none; margin-top:12px;" onclick="goToStep(7)">اللغز الأول 🧩</button>
+            </div>
+
+            <div id="step7" class="step">
+                <h3 style="color: #d63384;">اللغز الأول 🧩</h3>
+                <p style="font-size:16px; color:#333;">شيء يملكه أرشد فقط، ولكن مسرة هي الوحيدة التي تسكن فيه بكل تفاصيله؟ 🤔</p>
+                <input type="text" id="riddle1" placeholder="شنو جوابه؟">
+                <button onclick="checkRiddle(1, 'قلبه', 'قلب', 'القلب', 8)">إجابة 💡</button>
+                <div id="riddleErr1" class="error-msg">فكري زين بقلب أرشد! ❤️</div>
+            </div>
+
+            <div id="step8" class="step">
+                <h3 style="color: #d63384;" id="horseTitle">اضغطي على الحصان 5 مرات! 🔨🐴</h3>
+                <div class="horse-container" onclick="hitHorse()">
+                    <div class="horse" id="horseEmoji">🐴</div>
+                </div>
+                <div class="hit-text" id="hitText"></div>
+                <button id="nextAfterHorse" style="display:none; margin-top:15px;" onclick="goToStep(9)">اللغز الثاني 🧠</button>
+            </div>
+
+            <div id="step9" class="step">
+                <h3 style="color: #d63384;">اللغز الثاني 🧠</h3>
+                <p style="font-size:16px; color:#333;">يضيء السماء في الليل، لكنه يغار من حُسن وجه مسرة بجماله؟ 🌕</p>
+                <input type="text" id="riddle2" placeholder="شنو الشي؟">
+                <button onclick="checkRiddle(2, 'القمر', 'قمر', 'قمر السماء', 10)">إجابة 💡</button>
+                <div id="riddleErr2" class="error-msg">أكيد القمر يغار منج! 😉</div>
+            </div>
+
+            <div id="step10" class="step">
+                <h3 style="color: #d63384;">اختاري كارت من كروت الحظ 🃏</h3>
+                <div class="cards-row">
+                    <div class="fortune-card" onclick="openFortune('أنتي أحلى وأحن شخص بقلب أرشد! ❤️')">1</div>
+                    <div class="fortune-card" onclick="openFortune('السنة هاي راح تكون كلها نجاح وفرح ويايه! ✨')">2</div>
+                    <div class="fortune-card" onclick="openFortune('القدر ضاملك أحلى أيام وعيشة ويا أرشد 💍')">3</div>
+                </div>
+                <div id="fortuneRes" class="hit-text" style="margin-top:15px; font-size:16px;"></div>
+                <button id="nextAfterFortune" style="display:none; margin-top:15px;" onclick="goToStep(11)">اللغز الثالث 💍</button>
+            </div>
+
+            <div id="step11" class="step">
+                <h3 style="color: #d63384;">اللغز الثالث 💍</h3>
+                <p style="font-size:16px; color:#333;">دائري الشكل، يُوضع في الإصبع، ويعدك بالبقاء للأبد؟ 💍</p>
+                <input type="text" id="riddle3" placeholder="شنو اسمه؟">
+                <button onclick="checkRiddle(3, 'الخاتم', 'خاتم', 'محبس', 12)">إجابة 💡</button>
+                <div id="riddleErr3" class="error-msg">شنو الشي اللي ينحط بالإصبع؟ 💍</div>
+            </div>
+
+            <div id="step12" class="step">
+                <h3 style="color: #d63384;">سؤال مهم جداً! 🤔</h3>
+                <div class="white-box">
+                    <p style="font-size:18px; font-weight:bold; color:#333;">منو يحب الثاني أكثر؟ ❤️</p>
+                    <button onclick="answerLove('arshad')">أرشد</button>
+                    <button onclick="answerLove('masarra')">مسرة</button>
+                </div>
+                <div id="loveError" class="error-msg"></div>
+            </div>
+
+            <div id="step13" class="step">
+                <h3 style="color: #d63384;">اللغز الرابع 👁️</h3>
+                <p style="font-size:16px; color:#333;">شيء إذا نظر إليك، ينبض قلب أرشد بسرعة بدون تتوقف؟ 👀</p>
+                <input type="text" id="riddle4" placeholder="شنو الجواب؟">
+                <button onclick="checkRiddle(4, 'عيونج', 'عينج', 'العيون', 14)">إجابة 💡</button>
+                <div id="riddleErr4" class="error-msg">فكري بعيونج الحلوة! 👀</div>
+            </div>
+
+            <div id="step14" class="step">
+                <h3 style="color: #d63384;" id="giftTitle">وصلتج هدية خاصة! اضغطي عليها 🎁</h3>
+                <div class="gift-container" onclick="openGift()">
+                    <div class="gift" id="giftEmoji">🎁</div>
+                </div>
+                <div id="proposalBox" style="display:none; margin-top:15px;">
+                    <div style="font-size:45px;">💍</div>
+                    <h3 style="color:#d63384;">تقبلين تتزوجيني؟ 🙈❤️</h3>
+                    <button onclick="acceptProposal()">نعم 😍</button>
+                    <button onclick="acceptProposal()">نعم 💍</button>
+                </div>
+            </div>
+
+            <!-- الفقرة الأخيرة المحدثة: حبل الأمنيات والرسائل المعلقة الراقية -->
+            <div id="step15" class="step">
+                <h3 style="color: #d63384;">حبل الأمنيات والعهد 💌✨</h3>
+                <p style="font-size:14px; color:#555;">اضغطي على الكروت المعلقة لتكتشفي رسائلي الخاصة لليوم:</p>
+                
+                <div class="string-container">
+                    <div class="hanging-card" onclick="openHangingCard(1)">
+                        <div style="font-size:24px;">🌸</div>
+                        <div style="font-size:12px; font-weight:bold; color:#d63384;">كارت 1</div>
+                    </div>
+                    <div class="hanging-card" onclick="openHangingCard(2)">
+                        <div style="font-size:24px;">✨</div>
+                        <div style="font-size:12px; font-weight:bold; color:#d63384;">كارت 2</div>
+                    </div>
+                    <div class="hanging-card" onclick="openHangingCard(3)">
+                        <div style="font-size:24px;">👑</div>
+                        <div style="font-size:12px; font-weight:bold; color:#d63384;">كارت 3</div>
+                    </div>
+                </div>
+
+                <div id="hangingPopBox" class="card-content-pop"></div>
+
+                <button id="finalFinishBtn" style="display:none; margin-top:20px;" onclick="goToStep(16)">الختام النهائي ❤️</button>
+            </div>
+
+            <div id="step16" class="step">
+                <h2 style="color:#d63384;">كل عام وأنتي أميرتي الوحيدة 🎉❤️</h2>
+                <div style="font-size:35px; margin:15px 0;">💖👑✨💍</div>
+                <p style="font-size:17px; color:#333; line-height:1.6; font-weight:bold;">
+                    مسورتي الغالية، أتمنى تكون هاي الفعالية صنعت على وجهج ابتسامة حلوة مثلج.<br>
+                    أحبج اليوم وغداً وإلى الأبد! ❤️
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const audio = document.getElementById('bgMusic');
+        let audioStarted = false;
+
+        function tryPlayAudio() {
+            if (!audioStarted) {
+                audio.play().then(() => {
+                    audioStarted = true;
+                    document.getElementById('audioStatus').innerText = "إيقاف الصوت 🔇";
+                }).catch(e => console.log("بانتظار تفاعل المستخدم..."));
+            }
+        }
+
+        function toggleAudio(e) {
+            e.stopPropagation();
+            if (audio.paused) {
+                audio.play();
+                audioStarted = true;
+                document.getElementById('audioStatus').innerText = "إيقاف الصوت 🔇";
+            } else {
+                audio.pause();
+                document.getElementById('audioStatus').innerText = "تشغيل الصوت 🔊";
+            }
+        }
+
+        function checkName() {
+            const inputVal = document.getElementById('nameInput').value.trim();
+            const errorMsg = document.getElementById('errorMsg');
+            if (inputVal === "مسورة" || inputVal === "مسوره") {
+                document.getElementById('mainCard').classList.add('flipped');
+                tryPlayAudio();
+                confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        function goToStep(stepNum) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step' + stepNum).classList.add('active');
+            confetti({ particleCount: 40, spread: 60 });
+            if (stepNum === 5) initSparklerCanvas();
+        }
+
+        function blowCandle() {
+            document.getElementById('flame').style.display = 'none';
+            setTimeout(() => {
+                document.getElementById('cakeArea').style.display = 'none';
+                document.getElementById('finalMessage').style.display = 'block';
+                confetti({ particleCount: 90, spread: 70 });
+            }, 500);
+        }
+
+        let heartClicks = 0;
+        function growHeart() {
+            if (heartClicks < 10) {
+                heartClicks++;
+                const heart = document.getElementById('growingHeart');
+                heart.style.fontSize = (50 + (heartClicks * 12)) + 'px';
+                document.getElementById('heartText').innerText = 'حبنا كبر: ' + (heartClicks * 10) + '% 📈❤️';
+                confetti({ particleCount: 15, spread: 40 });
+                if (heartClicks === 10) {
+                    document.getElementById('heartText').innerText = '💖 حبنا صار أكبر من الكون كله! 💖';
+                    document.getElementById('nextAfterHeart').style.display = 'inline-block';
+                    confetti({ particleCount: 100, spread: 80 });
+                }
+            }
+        }
+
+        /* --- محاكي الشُعالات والرسم بالجو --- */
+        let canvas, ctx;
+        function initSparklerCanvas() {
+            canvas = document.getElementById('fireworkCanvas');
+            ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+            ctx.fillStyle = "#110927";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        let fireworkStep = 0;
+        function triggerFireworks() {
+            fireworkStep++;
+            if (!ctx) initSparklerCanvas();
+            
+            ctx.fillStyle = "rgba(17, 9, 39, 0.3)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const textDisplay = document.getElementById('sparkleText');
+
+            if (fireworkStep === 1) {
+                textDisplay.innerText = "✨ شُعالة الشرار الذهبي! ✨";
+                drawBurst(cx, cy, "#ffd700");
+            } else if (fireworkStep === 2) {
+                textDisplay.innerText = "❤️ شُعالة رسم القلب بالجو! ❤️";
+                drawHeartShape(cx, cy);
+            } else if (fireworkStep === 3) {
+                textDisplay.innerText = "🎂 شُعالة العمر والميلاد 15! 🎂";
+                drawText15(cx, cy);
+            } else if (fireworkStep >= 4) {
+                textDisplay.innerText = "💖 الشُعالة الكبرى لـ مسورتي! 💖";
+                drawBurst(cx - 50, cy, "#ff6b81");
+                drawBurst(cx + 50, cy, "#00ffff");
+                drawHeartShape(cx, cy - 10);
+                document.getElementById('nextAfterFireworks').style.display = 'inline-block';
+            }
+            confetti({ particleCount: 40, spread: 60 });
+        }
+
+        function drawBurst(x, y, color) {
+            for (let i = 0; i < 30; i++) {
+                let angle = Math.random() * Math.PI * 2;
+                let dist = Math.random() * 50 + 10;
+                ctx.beginPath();
+                ctx.arc(x + Math.cos(angle)*dist, y + Math.sin(angle)*dist, Math.random()*3+1, 0, Math.PI*2);
+                ctx.fillStyle = color;
+                ctx.fill();
+            }
+        }
+
+        function drawHeartShape(cx, cy) {
+            ctx.strokeStyle = "#ff4757";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            for (let t = 0; t < Math.PI * 2; t += 0.1) {
+                let x = 16 * Math.sin(t) ** 3;
+                let y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+                ctx.lineTo(cx + x * 2.5, cy + y * 2.5);
+            }
+            ctx.stroke();
+        }
+
+        function drawText15(cx, cy) {
+            ctx.font = "bold 45px Arial";
+            ctx.fillStyle = "#ff007f";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("15", cx, cy);
+        }
+
+        let memClickCount = 0;
+        function showMemDetail(num) {
+            memClickCount++;
+            const box = document.getElementById('memDetailBox');
+            box.style.display = 'block';
+            if (num === 1) {
+                box.innerText = "لما يسمع صوتج وتضحكون سوية، أو لما تدزيله رسالة تبين شكد تحبيه وتعزيه! ❤️";
+            } else if (num === 2) {
+                box.innerText = "مهما نختلف أو انشغل، مكانتج بقلبي ثابته ومحد يقدر يغيرها أو يوصلها 🔒✨";
+            } else if (num === 3) {
+                box.innerText = "نظل سند وروح وحدة، ونكّبر حبنا ويا كل سنة تمر بحياتنا 💍❤️";
+            }
+            confetti({ particleCount: 35, spread: 50 });
+            if (memClickCount >= 2) {
+                document.getElementById('nextAfterMemBox').style.display = 'inline-block';
+            }
+        }
+
+        let hitCount = 0;
+        const messages = ["يلا قوية! 💪", "يلا سباعية! 💥", "يلا حبيبة ارشد! ❤️", "يلا غبية! 😂", "انفجرررر! 🍬🍭🎉"];
+        function hitHorse() {
+            if (hitCount < 5) {
+                document.getElementById('hitText').innerText = messages[hitCount];
+                confetti({ particleCount: 25, spread: 50 });
+                hitCount++;
+                if (hitCount === 5) {
+                    document.getElementById('horseEmoji').innerText = '🍬🍭🍫🎁';
+                    document.getElementById('horseTitle').innerText = 'عاشت ايدج يا بطلة! ✨';
+                    document.getElementById('nextAfterHorse').style.display = 'inline-block';
+                }
+            }
+        }
+
+        function checkRiddle(stepNum, ans1, ans2, ans3, nextStep) {
+            let inputVal = document.getElementById('riddle' + (stepNum === 1 ? 1 : stepNum === 2 ? 2 : stepNum === 3 ? 3 : 4)).value.trim().toLowerCase();
+            let err = document.getElementById('riddleErr' + (stepNum === 1 ? 1 : stepNum === 2 ? 2 : stepNum === 3 ? 3 : 4));
+            if (inputVal.includes(ans1) || inputVal.includes(ans2) || inputVal.includes(ans3)) {
+                err.style.display = 'none';
+                confetti({ particleCount: 60, spread: 70 });
+                goToStep(nextStep);
+            } else {
+                err.style.display = 'block';
+            }
+        }
+
+        function openFortune(msg) {
+            document.getElementById('fortuneRes').innerText = msg;
+            document.getElementById('nextAfterFortune').style.display = 'inline-block';
+            confetti({ particleCount: 50, spread: 60 });
+        }
+
+        function answerLove(choice) {
+            const err = document.getElementById('loveError');
+            if (choice === 'masarra') {
+                err.innerText = "خطأ! أرشد يحبج أكثر بمليون مرة 😜 حاولي مرة ثانية!";
+                err.style.display = 'block';
+            } else {
+                err.style.display = 'none';
+                confetti({ particleCount: 80, spread: 70 });
+                goToStep(13);
+            }
+        }
+
+        function openGift() {
+            document.getElementById('giftEmoji').innerText = '📦✨';
+            setTimeout(() => {
+                document.getElementById('giftEmoji').style.display = 'none';
+                document.getElementById('giftTitle').style.display = 'none';
+                document.getElementById('proposalBox').style.display = 'block';
+                confetti({ particleCount: 100, spread: 80 });
+            }, 400);
+        }
+
+        function acceptProposal() { goToStep(15); }
+
+        /* --- كروت حبل الأمنيات الجدد --- */
+        let openedCards = 0;
+        function openHangingCard(num) {
+            openedCards++;
+            const popBox = document.getElementById('hangingPopBox');
+            popBox.style.display = 'block';
+            if (num === 1) {
+                popBox.innerText = "🌸 العهد الأول: أدعمج بكل خطوة وتحققين كل أحلامج ويايه وبسندي.";
+            } else if (num === 2) {
+                popBox.innerText = "✨ العهد الثاني: تبقين الأجمل والأحن بقلبي وعيني للأبد.";
+            } else if (num === 3) {
+                popBox.innerText = "👑 العهد الثالث: ما أتنازل عنج ولا لحظة بحياتي يا ملكة قلبي.";
+            }
+            confetti({ particleCount: 40, spread: 60 });
+            if (openedCards >= 2) {
+                document.getElementById('finalFinishBtn').style.display = 'inline-block';
+            }
+        }
+    </script>
+</body>
+</html>
